@@ -19,6 +19,9 @@ Ces variables sont fixées dans `compose.yaml` (bloc `x-n8n-env`), conformément
 - [ ] `N8N_TEMPLATES_ENABLED=false` (bibliothèque de modèles en ligne)
 - [ ] `EXTERNAL_FRONTEND_HOOKS_URLS`, `N8N_DIAGNOSTICS_CONFIG_FRONTEND`, `N8N_DIAGNOSTICS_CONFIG_BACKEND` vides
 - [ ] `N8N_HIRING_BANNER_ENABLED=false`, `N8N_PERSONALIZATION_ENABLED=false`
+- [ ] `N8N_DISABLED_MODULES=mcp-registry` : sans elle, n8n 2.49.9 interroge `api.n8n.io/api/mcp-servers`
+      au démarrage, malgré les variables ci-dessus (constaté au test d'intégration du 3 décembre 2026 ;
+      avec la variable, aucun appel sortant relevé dans les journaux). À revérifier à chaque montée de version.
 - [ ] Contrôle : `docker compose exec n8n env | grep -E 'DIAGNOSTICS|TEMPLATES|VERSION_NOTIF'`
 
 ### 1.2 Ollama : pas de passerelle cloud, écoute locale

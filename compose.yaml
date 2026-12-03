@@ -25,6 +25,8 @@ x-n8n-env: &n8n-env
   N8N_DIAGNOSTICS_CONFIG_BACKEND: ""
   N8N_HIRING_BANNER_ENABLED: "false"
   N8N_PERSONALIZATION_ENABLED: "false"
+  # Le module « mcp-registry » interroge api.n8n.io au démarrage : constaté au test, coupé ici
+  N8N_DISABLED_MODULES: mcp-registry
   # Adresse d'Ollama vue depuis n8n (conteneur par défaut, ou Ollama natif sur l'hôte)
   OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
   LOCALAI_MODEL: ${LOCALAI_MODEL:-gemma4:e4b}

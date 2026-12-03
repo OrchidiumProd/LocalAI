@@ -30,7 +30,7 @@ Puis ouvrez <http://localhost:5678>, créez le compte propriétaire n8n : les wo
 
 | Workflow | Usage | Appel |
 | --- | --- | --- |
-| Assistant local | Chat avec mémoire courte, depuis l'éditeur n8n | Bouton « Open chat » du workflow |
+| Assistant local | Chat avec mémoire courte | Bouton « Open chat » dans l'éditeur, ou <http://localhost:5678/webhook/a6c1f0e2-4b7d-4c1a-9e3f-5d2b8c7a1e40/chat> |
 | Synthèse de document | Résumé en puces ou en paragraphe | `POST /webhook/synthese` `{ "texte": "...", "format": "puces" }` |
 | Notes de release | Notes de version en Markdown à partir des commits | `POST /webhook/release` `{ "projet": "...", "version": "...", "commits": "..." }` |
 

@@ -11,7 +11,7 @@
         0,
         0
       ],
-      "webhookId": "a1b2c3d4-0001-4a00-8000-0000000000a1",
+      "webhookId": "a6c1f0e2-4b7d-4c1a-9e3f-5d2b8c7a1e40",
       "parameters": {
         "public": true,
         "mode": "hostedChat",
@@ -86,7 +86,7 @@
         -260
       ],
       "parameters": {
-        "content": "## Assistant local\nChat 100 % local (Ollama, gemma4:e4b). Ouvrez le workflow puis cliquez sur « Open chat » dans l'éditeur.\nUne fois le workflow activé, le chat hébergé est disponible sur http://localhost:5678/webhook/<id-webhook>/chat (l'URL exacte est affichée dans le nœud « Message de chat »).\nExemple d'appel direct : non applicable (mode hébergé) ; utilisez l'interface de chat. Mémoire : 6 derniers échanges.",
+        "content": "## Assistant local\nChat 100 % local (Ollama, gemma4:e4b), mémoire des 6 derniers échanges.\n- Dans l'éditeur : bouton « Open chat ».\n- Chat hébergé (workflow publié) : http://localhost:5678/webhook/a6c1f0e2-4b7d-4c1a-9e3f-5d2b8c7a1e40/chat\nAccessible uniquement depuis le poste (port lié à 127.0.0.1).",
         "height": 200,
         "width": 520
       }
@@ -120,6 +120,11 @@
         [
           {
             "node": "Assistant",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Message de chat",
             "type": "ai_memory",
             "index": 0
           }

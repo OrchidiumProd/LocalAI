@@ -1,0 +1,4 @@
+# Workflows publiés automatiquement après import (un id par ligne)
+LocalAiChat00001 Assistant local (chat hébergé)
+LocalAiSynth0001 Synthèse de document (webhook /synthese)
+LocalAiRelease01 Notes de release (webhook /release)
