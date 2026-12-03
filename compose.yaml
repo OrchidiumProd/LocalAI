@@ -1,0 +1,91 @@
+# LocalAI — POC d'IA souveraine 100 % locale
+# Ollama (inférence) + Gemma 4 (modèle) + n8n (agents et workflows).
+# Lancer avec : ./scripts/localai.sh install   (ou scripts\localai.ps1 install sous Windows)
+
+name: localai
+
+x-n8n-env: &n8n-env
+  # Clé de chiffrement des credentials n8n : générée par le script d'installation dans .env
+  N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Lancez le script d'installation pour générer .env}
+  GENERIC_TIMEZONE: ${TZ:-Europe/Paris}
+  TZ: ${TZ:-Europe/Paris}
+  N8N_HOST: localhost
+  N8N_PORT: "5678"
+  N8N_PROTOCOL: http
+  WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
+  N8N_SECURE_COOKIE: "false"
+  N8N_RUNNERS_ENABLED: "true"
+  N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+  # Isolement : aucune connexion sortante de n8n (docs.n8n.io, « Isolate n8n »)
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+  N8N_TEMPLATES_ENABLED: "false"
+  EXTERNAL_FRONTEND_HOOKS_URLS: ""
+  N8N_DIAGNOSTICS_CONFIG_FRONTEND: ""
+  N8N_DIAGNOSTICS_CONFIG_BACKEND: ""
+  N8N_HIRING_BANNER_ENABLED: "false"
+  N8N_PERSONALIZATION_ENABLED: "false"
+  # Adresse d'Ollama vue depuis n8n (conteneur par défaut, ou Ollama natif sur l'hôte)
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+  LOCALAI_MODEL: ${LOCALAI_MODEL:-gemma4:e4b}
+
+services:
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-0.40.19}
+    profiles: ["ollama-conteneur"]
+    restart: unless-stopped
+    environment:
+      OLLAMA_NO_CLOUD: "1"                                   # coupe modèles cloud et recherche web
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}            # garde le modèle chargé entre deux requêtes
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-8192}   # contexte par défaut (CPU : rester raisonnable)
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Import unique de la credential Ollama et des workflows du dépôt au premier démarrage.
+  # Relancer l'import (écrase les workflows modifiés) : ./scripts/localai.sh reimport
+  n8n-import:
+    image: n8nio/n8n:${N8N_VERSION:-2.49.9}
+    restart: "no"
+    environment:
+      <<: *n8n-env
+      LOCALAI_FORCE_IMPORT: ${LOCALAI_FORCE_IMPORT:-0}
+    entrypoint: ["/bin/sh", "/import/import.sh"]
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/import:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+        required: false
+
+  n8n:
+    image: n8nio/n8n:${N8N_VERSION:-2.49.9}
+    restart: unless-stopped
+    environment:
+      <<: *n8n-env
+    volumes:
+      - n8n_data:/home/node/.n8n
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # pour joindre un Ollama natif installé sur l'hôte
+    depends_on:
+      n8n-import:
+        condition: service_completed_successfully
+      ollama:
+        condition: service_healthy
+        required: false
+
+volumes:
+  ollama_data:
+  n8n_data:

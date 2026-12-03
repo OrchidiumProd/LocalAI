@@ -1,0 +1,74 @@
+# Registre des modèles de la liste blanche (POC IA souveraine, 100 % local)
+#
+# ============================================================================
+# GRILLE D'ENTRÉE : un modèle n'entre dans la liste blanche qu'il passe
+# les six critères ci-dessous. Tant qu'un critère n'est pas vérifié, le
+# statut reste « a_tester ».
+#
+#   1. Origine      : éditeur identifié, pays connu, pas d'éditeur chinois (voir règle).
+#   2. Licence      : licence écrite et lue, usage commercial et interne permis.
+#                     Vérifier sur la fiche officielle, pas seulement sur l'annonce.
+#   3. Transparence : données d'entraînement et méthode documentées au minimum
+#                     au niveau de la fiche modèle (model card).
+#   4. Intégrité    : empreinte (SHA-256) du fichier relevée et notée ici, et tag
+#                     Ollama épinglé. Signature si l'éditeur en fournit une.
+#   5. Qualité FR   : mesurée au banc (bench/bench.py, réponses notées à
+#                     l'aveugle). Pas de liste blanche sans mesure.
+#   6. Empreinte    : taille disque et débit mesurés sur le poste de référence
+#                     (HP, i7-1265U, 32 Go, CPU). Le profil doit tenir sans swap.
+#
+# RÈGLE : les modèles d'éditeurs chinois sont exclus, sans exception, quel que
+# soit leur score au banc.
+#
+# Champs :
+#   usage     : vital (doit rester disponible, mode survie), important (usage
+#               courant), confort (optionnel, uniquement si la machine suit).
+#   profil    : survie (machine modeste), defaut (poste de référence), plus
+#               (poste de référence, charge maximale acceptée).
+#   statut    : valide (grille complète et banc fait), a_tester (en cours).
+#   empreinte_sha256 : « a_relever » tant que le fichier n'a pas été contrôlé.
+#
+# Les valeurs de contexte et de licence proviennent de la fiche de l'éditeur
+# citée dans `source`. Elles doivent être revérifiées avant toute décision.
+# ============================================================================
+
+modeles:
+  - tag: "gemma4:e2b"
+    famille: "Gemma 4"
+    editeur: "Google"
+    pays_editeur: "États-Unis"
+    licence: "Apache 2.0"  # confirmé par l'annonce Google du 2 avril 2026 (voir licences.md)
+    taille_disque_go: 4.6
+    contexte: "128K"
+    usage: "vital"
+    profil: "survie"
+    statut: "a_tester"
+    empreinte_sha256: "a_relever"
+    source: "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/"
+
+  - tag: "gemma4:e4b"
+    famille: "Gemma 4"
+    editeur: "Google"
+    pays_editeur: "États-Unis"
+    licence: "Apache 2.0"  # confirmé par l'annonce Google du 2 avril 2026 (voir licences.md)
+    taille_disque_go: 6.6
+    contexte: "128K"
+    usage: "important"
+    profil: "defaut"
+    statut: "a_tester"
+    empreinte_sha256: "a_relever"
+    source: "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/"
+
+  - tag: "gemma4:26b-a4b-it-qat"
+    famille: "Gemma 4"
+    editeur: "Google"
+    pays_editeur: "États-Unis"
+    licence: "Apache 2.0"  # confirmé par l'annonce Google du 2 avril 2026 (voir licences.md)
+    taille_disque_go: 16
+    contexte: "256K"
+    usage: "confort"
+    profil: "plus"
+    statut: "a_tester"
+    empreinte_sha256: "a_relever"
+    source: "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/"
+    remarque: "Probablement trop lourd pour le poste de référence chargé (16 Go sur 32 Go, CPU seul). À mesurer avant tout usage."

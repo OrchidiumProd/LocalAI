@@ -1,0 +1,136 @@
+{
+  "id": "LocalAiChat00001",
+  "name": "Assistant local",
+  "nodes": [
+    {
+      "id": "a1b2c3d4-0001-4a00-8000-000000000001",
+      "name": "Message de chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a1b2c3d4-0001-4a00-8000-0000000000a1",
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "authentication": "none",
+        "initialMessages": "Bonjour ! Je suis l'assistant interne, 100 % local. Comment puis-je vous aider ?",
+        "options": {
+          "responseMode": "lastNode",
+          "loadPreviousSession": "memory"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0001-4a00-8000-000000000002",
+      "name": "Assistant",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        0
+      ],
+      "parameters": {
+        "promptType": "auto",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Tu es un assistant interne d'entreprise. Réponds toujours en français, de façon concise et claire. Si tu ne sais pas ou si tu n'es pas certain, dis-le franchement au lieu d'inventer. Tu fonctionnes entièrement en local et tu n'as aucun accès à Internet : ne prétends jamais consulter le web ni des données en temps réel."
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0001-4a00-8000-000000000003",
+      "name": "Modèle Ollama",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        260,
+        260
+      ],
+      "parameters": {
+        "model": "gemma4:e4b",
+        "options": {
+          "temperature": 0.3,
+          "numPredict": 800
+        }
+      },
+      "credentials": {
+        "ollamaApi": {
+          "id": "localaiOllama01",
+          "name": "Ollama local"
+        }
+      }
+    },
+    {
+      "id": "a1b2c3d4-0001-4a00-8000-000000000004",
+      "name": "Mémoire de conversation",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        420,
+        260
+      ],
+      "parameters": {
+        "contextWindowLength": 6
+      }
+    },
+    {
+      "id": "a1b2c3d4-0001-4a00-8000-000000000005",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -260
+      ],
+      "parameters": {
+        "content": "## Assistant local\nChat 100 % local (Ollama, gemma4:e4b). Ouvrez le workflow puis cliquez sur « Open chat » dans l'éditeur.\nUne fois le workflow activé, le chat hébergé est disponible sur http://localhost:5678/webhook/<id-webhook>/chat (l'URL exacte est affichée dans le nœud « Message de chat »).\nExemple d'appel direct : non applicable (mode hébergé) ; utilisez l'interface de chat. Mémoire : 6 derniers échanges.",
+        "height": 200,
+        "width": 520
+      }
+    }
+  ],
+  "connections": {
+    "Message de chat": {
+      "main": [
+        [
+          {
+            "node": "Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modèle Ollama": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mémoire de conversation": {
+      "ai_memory": [
+        [
+          {
+            "node": "Assistant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}
